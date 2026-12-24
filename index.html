@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Pro Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #101010;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+.calculator {
+    max-width: 420px;
+    margin: auto;
+    padding: 16px;
+}
+
+#history {
+    color: #aaaaaa;
+    text-align: right;
+    min-height: 35px;
+    font-size: 20px;
+}
+
+#display {
+    width: 100%;
+    height: 110px;
+    background: transparent;
+    color: white;
+    font-size: 52px;
+    text-align: right;
+    border: none;
+    outline: none;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 50%;
+    background: #333333;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+button:active {
+    transform: scale(0.90);
+}
+
+.operator {
+    background: #ff9500;
+}
+
+.special {
+    background: #aaaaaa;
+    color: black;
+}
+
+.zero {
+    grid-column: span 2;
+    aspect-ratio: auto;
+    border-radius: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+<div id="history"></div>
+<input id="display" value="0" readonly>
+
+<div class="buttons">
+
+<button class="special" onclick="clearAll()">AC</button>
+<button class="special" onclick="deleteNum()">⌫</button>
+<button class="special" onclick="percent()">%</button>
+<button class="operator" onclick="operation('÷')">÷</button>
+
+<button onclick="number('7')">7</button>
+<button onclick="number('8')">8</button>
+<button onclick="number('9')">9</button>
+<button class="operator" onclick="operation('×')">×</button>
+
+<button onclick="number('4')">4</button>
+<button onclick="number('5')">5</button>
+<button onclick="number('6')">6</button>
+<button class="operator" onclick="operation('-')">−</button>
+
+<button onclick="number('1')">1</button>
+<button onclick="number('2')">2</button>
+<button onclick="number('3')">3</button>
+<button class="operator" onclick="operation('+')">+</button>
+
+<button class="zero" onclick="number('0')">0</button>
+<button onclick="number('.')">.</button>
+<button class="operator" onclick="calculate()">=</button>
+
+</div>
+</div>
+
+<script>
+const display = document.getElementById("display");
+const historyBox = document.getElementById("history");
+
+let first = 0;
+let operator = "";
+let newNumber = true;
+
+function number(n) {
+    if (display.value === "Error") {
+        clearAll();
+    }
+
+    if (newNumber) {
+        display.value = n === "." ? "0." : n;
+        newNumber = false;
+    } else {
+        if (n === "." && display.value.includes(".")) {
+            return;
+        }
+
+        display.value += n;
+    }
+}
+
+function operation(op) {
+    if (display.value === "Error") return;
+
+    if (operator !== "" && !newNumber) {
+        calculate();
+        if (display.value === "Error") return;
+    }
+
+    first = Number(display.value);
+    operator = op;
+    newNumber = true;
+
+    historyBox.textContent = first + " " + op;
+}
+
+function calculate() {
+    if (operator === "" || newNumber) return;
+
+    let second = Number(display.value);
+    let result;
+
+    if (operator === "+") {
+        result = first + second;
+    } else if (operator === "-") {
+        result = first - second;
+    } else if (operator === "×") {
+        result = first * second;
+    } else if (operator === "÷") {
+        result = second === 0 ? NaN : first / second;
+    }
+
+    historyBox.textContent =
+        first + " " + operator + " " + second + " =";
+
+    display.value = Number.isFinite(result)
+        ? Number(result.toPrecision(12))
+        : "Error";
+
+    operator = "";
+    newNumber = true;
+}
+
+function clearAll() {
+    display.value = "0";
+    historyBox.textContent = "";
+    first = 0;
+    operator = "";
+    newNumber = true;
+}
+
+function deleteNum() {
+    if (newNumber) return;
+
+    display.value = display.value.slice(0, -1) || "0";
+
+    if (display.value === "-") {
+        display.value = "0";
+    }
+}
+
+function percent() {
+    if (display.value === "Error") return;
+    display.value = Number(display.value) / 100;
+    newNumber = false;
+}
+</script>
+
+</body>
+</html>
